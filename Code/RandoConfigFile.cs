@@ -457,8 +457,8 @@ namespace CRandomizerStudio {
                                     char tile = y < tiles.Length && x < tiles[y].Length ? tiles[y][x] : '0';
                                     RandoConfigEdit tileObj = new RandoConfigEdit();
                                     tileObj.Name = "fgTiles";
-                                    tileObj.X = x + offsetX;
-                                    tileObj.Y = y + offsetY;
+                                    tileObj.X = x + offsetX - 1;
+                                    tileObj.Y = y + offsetY - 1;
 
                                     tileObj.Update = new RandoConfigUpdate();
                                     tileObj.Update.Tile = tile.ToString();
