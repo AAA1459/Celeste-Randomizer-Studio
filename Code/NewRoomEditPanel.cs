@@ -2803,7 +2803,7 @@ namespace CRandomizerStudio {
             box.AccessibleName += "#subrooms_asitems";
         }
         private static void ComboBox_UseEntityNamePreset(ComboBox box) {
-            box.AccessibleName += "#useentitypreset";
+            //box.AccessibleName += "#useentitypreset";
         }
 
         public static void GotFocus(object sender, EventArgs e) {

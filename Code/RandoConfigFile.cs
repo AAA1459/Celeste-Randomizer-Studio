@@ -505,6 +505,12 @@ namespace CRandomizerStudio {
                         case "_fromLayer":
                             if (Enum.TryParse<fromLayers>(value, true, out var layers)) {
                                 fromLayer = layers;
+                                if (layers == fromLayers.decalsBg) {
+                                    tweak.Decal = RandoConfigDecalType.BG;
+                                }
+                                else if (layers == fromLayers.decalsFg) {
+                                    tweak.Decal = RandoConfigDecalType.FG;
+                                }
                                 break;
                             }
                             break;
