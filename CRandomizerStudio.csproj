@@ -79,6 +79,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Code\MainContent.cs" />
+    <Compile Include="Code\NewRoomEditPanel.cs" />
     <Compile Include="Code\RandoConfigFile.cs" />
     <Compile Include="Code\RichTextOperation.cs" />
     <Compile Include="Code\Settings.cs" />

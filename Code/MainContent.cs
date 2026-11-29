@@ -14,14 +14,34 @@ using System.Linq;
 using System.Windows.Forms;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement.ScrollBar;
 using System.Reflection.Emit;
+using System.Runtime.InteropServices;
 
 namespace CRandomizerStudio {
     public static class MainContent {
+        [DllImport("user32.dll")]
+        public static extern int GetScrollPos(IntPtr hWnd, int nBar);
+        [DllImport("user32.dll")]
+        public static extern int SetScrollPos(IntPtr hWnd, int nBar, int nPos, bool bRedraw);
+        [DllImport("user32.dll")]
+        public static extern int SendMessage(IntPtr hWnd, int wMsg, IntPtr wParam, IntPtr lParam);
+        public const int SB_VERT = 1;          // 垂直滚动条标记
+        public const int WM_VSCROLL = 0x0115;    // 垂直滚动消息
+        public const int SB_THUMBPOSITION = 4; // 滚动到指定位置
+        public const int WM_SETREDRAW = 0x000B;
         public static Form1 Instance => Form1.Instance;
         public static BaseSettings Settings => Form1.Instance.Settings;
 
 
+
+        public static List<Action> onceAction = new();
         public static void Update() {
+            var oA = new List<Action>(onceAction);
+            onceAction.Clear();
+            foreach (var action in oA) {
+                action.Invoke();
+            }
+
+
             if (panel_WaitingRefresh) {
                 Instance.panel1.Invalidate(); // 触发 Form 的 Paint 事件进行重绘
                 panel_WaitingRefresh = false;
@@ -30,15 +50,43 @@ namespace CRandomizerStudio {
                 fileBox_ScrollToCaret(fileBox_WaitingSelectRoom);
                 fileBox_WaitingScroll = fileBox_WaitingSelectRoom = false;
             }
+
+            if (NewRoomEditPanel_WaitingRefresh) {
+                Instance.NewRoomEditBox.Invalidate(); // 触发 Form 的 Paint 事件进行重绘
+                NewRoomEditPanel_WaitingRefresh = false;
+            }
         }
+        public static void StopDraw(Control c) {
+            SendMessage(c.Handle, WM_SETREDRAW, (IntPtr)0, (IntPtr)0);
+        }
+        public static void StartDraw(Control c) {
+            SendMessage(c.Handle, WM_SETREDRAW, (IntPtr)1, (IntPtr)0);
+            c.Invalidate(true);
+        }
+        public static void StopAllChildDraw(Control c) {
+            foreach (Control c2 in c.Controls) {
+                SendMessage(c2.Handle, WM_SETREDRAW, (IntPtr)0, (IntPtr)0);
+            }
+        }
+        public static void StartAllChildDraw(Control c) {
+            foreach (Control c2 in c.Controls) {
+                SendMessage(c2.Handle, WM_SETREDRAW, (IntPtr)1, (IntPtr)0);
+            }
+            c.Invalidate(true);
+        }
+
+
         public static bool fileBox_WaitingScroll;
         public static bool fileBox_WaitingSelectRoom;
 
-        public static bool panel_WaitingRefresh;
+
+        public static bool panel_WaitingRefresh, NewRoomEditPanel_WaitingRefresh;
 
         public static bool refreshingRoom = false;
         public static void RefreshRoom(bool bySelectRoom = false, bool bySelectSide = false) {
-            if (Instance.randoConfigFile is null) { Instance.NewRoomBox.Text = "Invalid file!"; return; }
+            if (Instance.randoConfigFile is null) { Instance.NewRoomTextBox.Text = "Invalid file!"; return; }
+
+
             refreshingRoom = true;
 
             List<RandoConfigRoom> rooms;
@@ -58,7 +106,7 @@ namespace CRandomizerStudio {
                 Instance.SelectRoom.Text = name;
             }
             string select = Instance.SelectRoom.Text;
-                int repeat = 0;
+            int repeat = 0;
             if (select.LastIndexOf(" #") > 0) {
                 if (int.TryParse(select.Substring(select.Remove(select.LastIndexOf(" #")).Length + 2), out int i)) {
                     repeat = i;
@@ -81,35 +129,38 @@ namespace CRandomizerStudio {
 
             rooms = rooms?.FindAll(side => side.Room == select) ?? new();
             if (repeat < rooms.Count) {
-                currentRoom = rooms[repeat];
-                Instance.NewRoomBox.Text = YamlHelper.ParseAsYamlData(new List<RandoConfigRoom>() { currentRoom });
+                Instance.NewRoomTextBox.Text = YamlHelper.ParseAsYamlData(new List<RandoConfigRoom>() { rooms[repeat] });
+                currentRoom = YamlHelper.LoadYamlData<List<RandoConfigRoom>>(Instance.NewRoomTextBox.Text).FirstOrDefault();
 
                 Instance.Message = $"Refresh room: '{rooms[repeat].Room}'";
-            } else { Instance.NewRoomBox.Text = "Can't find room!"; }
+            } else { Instance.NewRoomTextBox.Text = "Can't find room!"; }
             ReloadHolesRange();
             refreshingRoom = false;
         }
 
         public static RandoConfigRoom currentRoom;
         public static Dictionary<string, RandoConfigHole> allHolesCache;
+        public static HashSet<string> allSubRoomName;
 
         public static int NormalHolesCount;
 
         public static void ReloadHolesRange() {
-            if (allHolesCache == null)
+            if (allHolesCache == null || allSubRoomName == null || currentRoom == null)
                 return;
             allHolesCache.Clear();
+            allSubRoomName.Clear();
             Instance.SelectHoldA.Items.Clear();
             Instance.SelectHoldB.Items.Clear();
             List<string> range = new();
             NormalHolesCount = 0;
 
 
-            currentRoom?.GetHoles?.ForEach(h => {
+            currentRoom.GetHoles?.ForEach(h => {
                 if (!Instance.FilterNoneHole.Checked || h.Kind != HoleKind.none) {
 
                     string hkey = h.New != true ? $"{h._InSubroom}::{h.Side}:{h.Idx}" : $"{h._InSubroom}::{h.Side}:New_{h.LowBound},{h.HighBound}";
                     allHolesCache[hkey] = h;
+                    allSubRoomName.Add(h._InSubroom);
                     range.Add(hkey);
                 }
                 if (h.Kind != HoleKind.none) {
@@ -125,9 +176,10 @@ namespace CRandomizerStudio {
             Instance.SelectHoldA.Items.AddRange(range.ToArray());
             Instance.SelectHoldB.Items.AddRange(range.ToArray());
 
-            currentRoom?.GetCollectables?.ForEach(c => {
+            currentRoom.GetCollectables?.ForEach(c => {
                 string ckey = $"{c._InSubroom}::Coll:{c.Idx}";
                 allHolesCache[ckey] = c;
+                Instance.SelectHoldA.Items.Add(ckey);
                 Instance.SelectHoldB.Items.Add(ckey);
             });
 
@@ -151,7 +203,7 @@ namespace CRandomizerStudio {
                 Instance.SelectHoldB.SelectedIndex = i;
             }
 
-            if (currentRoom._CollectablesHint) {
+            if (currentRoom._CollectablesHint == true) {
                 Instance.Message = "Please move the 'Collectables' with 'Req' below 'InternalEdges'; otherwise it will not be recognized.";
             }
             panel_WaitingRefresh = true;
@@ -233,7 +285,6 @@ namespace CRandomizerStudio {
         }
     }
     public static class YamlHelper {
-        public static Form1 Instance => Form1.Instance;
 
         public static string CachePath;
         public static IDeserializer Deserializer = new DeserializerBuilder().IgnoreUnmatchedProperties().Build();
@@ -266,7 +317,7 @@ namespace CRandomizerStudio {
                         result = YamlHelper.Deserializer.Deserialize<T>(reader);
                 }
             } catch (Exception e) {
-                Instance.Message = "ERROR occurred! " + e;
+                MainContent.Instance.Message = "ERROR occurred! " + e;
             }
             return result;
         }
@@ -298,7 +349,7 @@ namespace CRandomizerStudio {
                         result = YamlHelper.Deserializer.Deserialize<T>(reader);
                 }
             } catch (Exception e) {
-                Instance.Message = "ERROR occurred! " + e;
+                MainContent.Instance.Message = "ERROR occurred! " + e;
             }
             return result;
         }
@@ -389,6 +440,16 @@ namespace CRandomizerStudio {
                 j = k + 1;
             }
             return j;
+        }
+    }
+    public class IntComparer : Comparer<int> {
+        public override int Compare(int x, int y) {
+            if (x < y)
+                return -1;
+            else if (x == y)
+                return 0;
+            else
+                return 1;
         }
     }
 }

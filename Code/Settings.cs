@@ -33,5 +33,13 @@ namespace CRandomizerStudio {
         }
 
         public string FreeTextBoxPath { get; set; } = "";
+
+        public HashSet<string> PresetEntityNameList { get; set; } = new HashSet<string>() {
+            "",
+            "spawn",
+            "jumpThru",
+            "randomizer/ActivateSwitches"
+        };
+        public Rectangle WindowSize { get; set; } = new Rectangle(0,0, 769, 735);
     }
 }

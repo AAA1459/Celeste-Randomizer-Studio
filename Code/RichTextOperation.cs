@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.IO;
 using static CRandomizerStudio.YamlHelper;
+using static CRandomizerStudio.MainContent;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text.RegularExpressions;
@@ -16,26 +17,16 @@ using System.Windows.Forms.VisualStyles;
 
 namespace CRandomizerStudio {
     public static class RichTextOperation {
-        [DllImport("user32.dll")]
-        private static extern int GetScrollPos(IntPtr hWnd, int nBar);
-        [DllImport("user32.dll")]
-        private static extern int SetScrollPos(IntPtr hWnd, int nBar, int nPos, bool bRedraw);
-        [DllImport("user32.dll")]
-        private static extern int SendMessage(IntPtr hWnd, int wMsg, IntPtr wParam, IntPtr lParam);
-        private const int SB_VERT = 1;          // 垂直滚动条标记
-        private const int WM_VSCROLL = 0x0115;    // 垂直滚动消息
-        private const int SB_THUMBPOSITION = 4; // 滚动到指定位置
-        private const int WM_SETREDRAW = 0x000B;
 
         public static void AddCustomOperation(RichTextBox box) {
             box.KeyDown += new KeyEventHandler(RichTextBox_KeyDown);
             box.GotFocus += new EventHandler(RichTextBox_GotFocus);
             box.TextChanged += new EventHandler(RichTextBox_TextChanged);
 
-
+            box.VisibleChanged += new EventHandler(RichTextBox_FillText_VisibleChanged);
             box.KeyDown += new KeyEventHandler(RichTextBox_FillText_KeyDown);
             box.KeyUp += new KeyEventHandler(RichTextBox_FillText_KeyUp);
-            box.Leave += new EventHandler(RichTextBox_FillText_Leave);
+            box.Enter += new EventHandler(RichTextBox_FillText_Enter);
         }
 
         public static ListBox InitializeAutoSuggestBox() {
@@ -72,13 +63,6 @@ namespace CRandomizerStudio {
             SetScrollPos(box.Handle, SB_VERT, pos, true);
             IntPtr wParam = (IntPtr)((pos << 16) | SB_THUMBPOSITION);
             SendMessage(box.Handle, WM_VSCROLL, wParam, IntPtr.Zero);
-        }
-        private static void StopDraw(RichTextBox box) {
-            SendMessage(box.Handle, WM_SETREDRAW, (IntPtr)0, (IntPtr)0);
-        }
-        private static void StartDraw(RichTextBox box) {
-            SendMessage(box.Handle, WM_SETREDRAW, (IntPtr)1, (IntPtr)0);
-            box.Invalidate();
         }
 
         #region Undo
@@ -173,7 +157,6 @@ namespace CRandomizerStudio {
         #region Word completion
         private static string[] AllWords;
         private static void CompleteWord(RichTextBox box) {
-
             if (autoSuggestBox.SelectedItem == null)
                 return;
             StopDraw(box);
@@ -294,14 +277,23 @@ namespace CRandomizerStudio {
                 }
             }
         }
-        private static void RichTextBox_FillText_Leave(object sender, EventArgs e) {
+        private static void RichTextBox_FillText_Enter(object sender, EventArgs e) {
+            if (sender is not RichTextBox box)
+                return;
+            autoSuggestBox.Visible = false;
+            lastSelectionTextBox = box;
+        }
+        private static void RichTextBox_FillText_VisibleChanged(object sender, EventArgs e) {
+            if (sender is not RichTextBox box)
+                return;
             autoSuggestBox.Visible = false;
         }
         private static void AutoSuggestBox_DoubleClick(object sender, EventArgs e) {
-            if (sender is not RichTextBox box)
-                return;
-            CompleteWord(box);
+            if (lastSelectionTextBox != null) {
+                CompleteWord(lastSelectionTextBox);
+            }
         }
+        private static RichTextBox lastSelectionTextBox;
         #endregion
     }
 }

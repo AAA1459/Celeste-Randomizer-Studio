@@ -14,13 +14,8 @@ using System.Runtime.Remoting.Messaging;
 using System.Runtime.CompilerServices;
 using System.Collections;
 using static CRandomizerStudio.YamlHelper;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement.ScrollBar;
-using System.Configuration;
 using static CRandomizerStudio.RandoConfigInternalEdge;
 using System.Drawing.Drawing2D;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement;
-using System.Windows.Forms.VisualStyles;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement.ProgressBar;
 
 namespace CRandomizerStudio {
 
@@ -35,6 +30,7 @@ namespace CRandomizerStudio {
         }
         public Form1() {
             InitializeComponent();
+
             this.Controls.Add(RichTextOperation.InitializeAutoSuggestBox());
             this.Text = Title;
             frameTimer = new Timer();
@@ -63,12 +59,20 @@ namespace CRandomizerStudio {
             YamlHelper.CachePath = _OwnPath.Replace(".exe", "_cache.yaml");
 
             LoadSettings();
+            NewRoomEditPanel.Initialize();
+            this.Width = Settings.WindowSize.Width;
+            this.Height = Settings.WindowSize.Height;
+            LayoutInit();
+
+            NewRoomEditBox.Size = NewRoomTextBox.Size;
+            NewRoomEditBox.Location = NewRoomTextBox.Location;
+            NewRoomEditBox.Visible = false;
 
             RichTextOperation.AddCustomOperation(this.fileBox);
             RichTextOperation.AddCustomOperation(this.PresetWrite);
             RichTextOperation.AddCustomOperation(this.AbilitiesBox);
             RichTextOperation.AddCustomOperation(this._FreeTextBox);
-            RichTextOperation.AddCustomOperation(this.NewRoomBox);
+            RichTextOperation.AddCustomOperation(this.NewRoomTextBox);
 
 
             this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(formClosing);
@@ -76,12 +80,80 @@ namespace CRandomizerStudio {
                 _FreeTextBox_Save();
                 SaveSettings();
             }
-            this.fileBox.AutoWordSelection = true;
-            this.NewRoomBox.AutoWordSelection = true;
+        }
+
+        private void Form1_ResizeEnd(object sender, EventArgs e) {
+            LayoutInit();
+            Settings.WindowSize = new Rectangle(0, 0, this.Width, this.Height);
+        }
+
+        private void LayoutInit() {
+            // default size: 769, 735
+            if (this.Width < 769) {
+                this.Width = 769;
+            }
+            if (this.Height < 700) {
+                this.Height = 700;
+            }
+
+            this.button1.Location = new Point(12, 12);
+            this.button1.Size = new Size(106, 23);
+            this.Savefile.Location = new Point(124, 12);
+            this.Savefile.Size = new Size(75, 23);
+            this.messageBox.Location = new Point(205, 14);
+            this.messageBox.Size = new Size(this.Width - 22 - this.messageBox.Location.X, 21);
+            this.selectedFile.Location = new Point(12, 33);
+            this.selectedFile.Size = new Size(this.Width - 22 - this.selectedFile.Location.X, 21);
+
+            // default size: 286, 685 627
+            this.FilesTabs.Location = new Point(12, 58);
+            this.FilesTabs.Size = new Size(286, this.Height - 108);
+            this.fileBox.Location = new Point(-2, -2);
+            this.fileBox.Size = new Size(this.FilesTabs.Size.Width - 8, this.FilesTabs.Size.Height - 28);
+            this._FreeTextBox.Location = new Point(0, 0);
+            this._FreeTextBox.Size = new Size(this.FilesTabs.Size.Width - 8, this.FilesTabs.Size.Height - 28);
+
+            // default size: 138, 282
+            this.tabControl1.Location = new Point(this.Width - 160, 58);
+            this.tabControl1.Size = new Size(138, this.Height - this.tabControl1.Location.Y - 395);
+            this.AbilitiesBox.Location = new Point(0, 0);
+            this.AbilitiesBox.Size = new Size(this.tabControl1.Size.Width - 8, this.tabControl1.Size.Height - 44);
+            this.PresetWrite.Location = new Point(-2, -2);
+            this.PresetWrite.Size = new Size(this.tabControl1.Size.Width - 8, this.tabControl1.Size.Height - 44);
+
+            this.selectSide.Location = new Point(this.FilesTabs.Location.X + this.FilesTabs.Size.Width + 9, 57);
+            this.selectSide.Size = new Size(54, 20);
+            this.ReadRoomMode.Location = new Point(this.tabControl1.Location.X - 66, 57);
+            this.ReadRoomMode.Size = new Size(64, 20);
+            this.SelectRoom.Location = new Point(this.selectSide.Location.X + this.selectSide.Size.Width + 6, 57);
+            this.SelectRoom.Size = new Size(this.ReadRoomMode.Location.X - 3 - this.SelectRoom.Location.X, 20);
+
+
+            this.FilterNoneHole.Location = new Point(this.selectSide.Location.X - 3, this.Height - 389);
+            this.FilterNoneHole.Size = new Size(108, 16);
+
+            this.NewRoomTextBox.Location = new Point(this.selectSide.Location.X - 3, 77);
+            this.NewRoomTextBox.Size = new Size(this.tabControl1.Location.X - 3 - this.NewRoomEditBox.Location.X, this.FilterNoneHole.Location.Y - 6 - this.NewRoomEditBox.Location.Y);
+            this.NewRoomEditBox.Location = new Point(this.NewRoomTextBox.Location.X, this.NewRoomTextBox.Location.Y);
+            this.NewRoomEditBox.Size = new Size(this.NewRoomTextBox.Size.Width, this.NewRoomTextBox.Size.Height);
+
+            this.panel1.Location = new Point(this.FilterNoneHole.Location.X + 3, this.FilterNoneHole.Location.Y + 22);
+            this.panel1.Size = new Size(this.Width - this.panel1.Location.X - 19, 317);
+
+            this.SelectHoldA.Location = new Point(3, 3);
+            this.SelectHoldA.Size = new Size(135, 20);
+            this.SelectHoldB.Location = new Point(this.panel1.Size.Width - 138, 3);
+            this.SelectHoldB.Size = new Size(135, 20);
+
+
+
+            this.NewRoomEditBox.Invalidate();
+            this.panel1.Invalidate();
         }
         private void FrameTimer_Tick(object sender, EventArgs e) {
             MainContent.Update();
             RichTextOperation.Update();
+            NewRoomEditPanel.Update();
         }
 
         private void OpenFile_Click(object sender, EventArgs e) {
@@ -189,11 +261,11 @@ namespace CRandomizerStudio {
         private void SelectRoom_GotFocus(object sender, EventArgs e) {
             MainContent.fileBox_WaitingScroll = true;
         }
-        private void NewRoomBox_TextChanged(object sender, EventArgs e) {
-            if (!NewRoomBox.Focused) {
+        private void NewRoomTextBox_TextChanged(object sender, EventArgs e) {
+            if (!NewRoomTextBox.Focused) {
                 return;
             }
-            if (!string.IsNullOrEmpty(NewRoomBox.Text) && YamlHelper.LoadYamlData<List<RandoConfigRoom>>(NewRoomBox.Text) is List<RandoConfigRoom> rooms && rooms.Count > 0) {
+            if (!string.IsNullOrEmpty(NewRoomTextBox.Text) && YamlHelper.LoadYamlData<List<RandoConfigRoom>>(NewRoomTextBox.Text) is List<RandoConfigRoom> rooms && rooms.Count > 0) {
                 MainContent.currentRoom = rooms[0];
                 try {
                     MainContent.ReloadHolesRange();
@@ -201,7 +273,7 @@ namespace CRandomizerStudio {
             }
         }
         private void fileBox_Enter(object sender, EventArgs e) {
-            if (NewRoomBox.Text.Length == NewRoomBox.SelectionLength) {
+            if (NewRoomTextBox.Text.Length == NewRoomTextBox.SelectionLength) {
                 MainContent.fileBox_WaitingScroll = true;
                 MainContent.fileBox_WaitingSelectRoom = true;
             }
@@ -275,7 +347,7 @@ namespace CRandomizerStudio {
                 holeB._InSubroom = "main";
                 holeB.Kind = HoleKind.@out;
                 ReqType(reqE, 2, 3);
-            } else if (MainContent.currentRoom?.InternalEdges.Find(s => (s.Warp != null && s.To != null) || s.CustomWarp != null) is RandoConfigInternalEdge warp) {
+            } else if (MainContent.currentRoom?.InternalEdges?.Find(s => (s.Warp != null && s.To != null) || s.CustomWarp != null) is RandoConfigInternalEdge warp) {
                 LockHoleB = true;
                 holeB = new RandoConfigHole();
                 holeB._InSubroom = "main";
@@ -446,27 +518,28 @@ namespace CRandomizerStudio {
 
             #region Subrooms
             if (holeA != null && holeB != null) {
-                if (MainContent.currentRoom.InternalEdges is null) {
+                if (MainContent.currentRoom?.InternalEdges is null) {
                     goto TagSubroomAfter;
                 }
 
                 bool FB = false;
+
                 RandoConfigInternalEdge edge = (holeA._InSubroom is "main" ?
                     MainContent.currentRoom :
-                    MainContent.currentRoom?.Subrooms?.FirstOrDefault(s => s.Room == holeA._InSubroom))
-                        ?.InternalEdges.Find(t => t.Collectable is null ? t.To == holeB._InSubroom : $"{holeA._InSubroom}_coll{t.Collectable}" == holeB._InSubroom);
+                    MainContent.currentRoom.Subrooms?.FirstOrDefault(s => s.Room == holeA._InSubroom))
+                        ?.InternalEdges?.FirstOrDefault(t => t.Collectable is null ? t.To == holeB._InSubroom : $"{holeA._InSubroom}_coll{t.Collectable}" == holeB._InSubroom);
 
                 if (edge == null && (holeB._InSubroom is "main" ?
                     MainContent.currentRoom :
-                    MainContent.currentRoom?.Subrooms?.FirstOrDefault(s => s.Room == holeB._InSubroom))
-                        ?.InternalEdges.Find(t => t.Collectable is null ? t.To == holeA._InSubroom : $"{holeB._InSubroom}_coll{t.Collectable}" == holeA._InSubroom) is RandoConfigInternalEdge edge2) {
+                    MainContent.currentRoom.Subrooms?.FirstOrDefault(s => s.Room == holeB._InSubroom))
+                        ?.InternalEdges?.FirstOrDefault(t => t.Collectable is null ? t.To == holeA._InSubroom : $"{holeB._InSubroom}_coll{t.Collectable}" == holeA._InSubroom) is RandoConfigInternalEdge edge2) {
                     FB = true;
                     edge = edge2;
                 }
 
                 string holeB_InSubroom = holeB._InSubroom;
                 if (!LockHoleB && holeA != holeB && holeA.Side != null && holeB.Side != null && edge == null && MainContent.NormalHolesCount == 2 && MainContent.currentRoom.Subrooms == null
-                    && MainContent.currentRoom?.InternalEdges?.FirstOrDefault() is RandoConfigInternalEdge edge3 && edge3.Split is SplitKind split) {
+                    && MainContent.currentRoom.InternalEdges.FirstOrDefault() is RandoConfigInternalEdge edge3 && edge3.Split is SplitKind split) {
                     #region Split
                     switch (split) {
                         case SplitKind.BottomToTop:
@@ -670,5 +743,30 @@ namespace CRandomizerStudio {
 
         }
 
+        private void button2_Click(object sender, EventArgs e) {
+            if (NewRoomTextBox.Visible) {
+                Message = "Changed the room edit mode to 'InStudio'";
+                NewRoomTextBox.Visible = false;
+                selectSide.Enabled = false;
+                SelectRoom.Enabled = false;
+
+                NewRoomEditBox.Visible = true;
+                NewRoomEditBox.Focus();
+            } else {
+                Message = "Changed the room edit mode to 'InText'";
+                NewRoomEditBox.Visible = false;
+                selectSide.Enabled = true;
+                SelectRoom.Enabled = true;
+
+                NewRoomTextBox.Text = YamlHelper.ParseAsYamlData(new List<RandoConfigRoom>() { MainContent.currentRoom });
+
+                NewRoomTextBox.Visible = true;
+                NewRoomTextBox.Focus();
+            }
+        }
+
+        private void PresetWrite_TextChanged(object sender, EventArgs e) {
+
+        }
     }
 }

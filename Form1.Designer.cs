@@ -42,7 +42,7 @@ namespace CRandomizerStudio {
             this.fileBox = new System.Windows.Forms.RichTextBox();
             this.messageBox = new System.Windows.Forms.TextBox();
             this.Savefile = new System.Windows.Forms.Button();
-            this.NewRoomBox = new System.Windows.Forms.RichTextBox();
+            this.NewRoomTextBox = new System.Windows.Forms.RichTextBox();
             this.panel1 = new System.Windows.Forms.Panel();
             this.SelectHoldB = new System.Windows.Forms.ComboBox();
             this.SelectHoldA = new System.Windows.Forms.ComboBox();
@@ -58,6 +58,8 @@ namespace CRandomizerStudio {
             this.RandoYamlFileTab = new System.Windows.Forms.TabPage();
             this.FreeTextBox = new System.Windows.Forms.TabPage();
             this._FreeTextBox = new System.Windows.Forms.RichTextBox();
+            this.ReadRoomMode = new System.Windows.Forms.Button();
+            this.NewRoomEditBox = new System.Windows.Forms.Panel();
             this.panel1.SuspendLayout();
             this.tabPage2.SuspendLayout();
             this.tabControl1.SuspendLayout();
@@ -95,7 +97,7 @@ namespace CRandomizerStudio {
             this.fileBox.Location = new System.Drawing.Point(-2, -2);
             this.fileBox.Name = "fileBox";
             this.fileBox.RightToLeft = System.Windows.Forms.RightToLeft.No;
-            this.fileBox.Size = new System.Drawing.Size(278, 545);
+            this.fileBox.Size = new System.Drawing.Size(278, 601);
             this.fileBox.TabIndex = 0;
             this.fileBox.TabStop = false;
             this.fileBox.Text = "";
@@ -126,24 +128,24 @@ namespace CRandomizerStudio {
             this.Savefile.UseVisualStyleBackColor = true;
             this.Savefile.Click += new System.EventHandler(this.Savefile_Click);
             // 
-            // NewRoomBox
+            // NewRoomTextBox
             // 
-            this.NewRoomBox.AutoWordSelection = true;
-            this.NewRoomBox.EnableAutoDragDrop = true;
-            this.NewRoomBox.Location = new System.Drawing.Point(304, 84);
-            this.NewRoomBox.Name = "NewRoomBox";
-            this.NewRoomBox.Size = new System.Drawing.Size(299, 204);
-            this.NewRoomBox.TabIndex = 6;
-            this.NewRoomBox.TabStop = false;
-            this.NewRoomBox.Text = "";
-            this.NewRoomBox.WordWrap = false;
-            this.NewRoomBox.TextChanged += new System.EventHandler(this.NewRoomBox_TextChanged);
+            this.NewRoomTextBox.AutoWordSelection = true;
+            this.NewRoomTextBox.EnableAutoDragDrop = true;
+            this.NewRoomTextBox.Location = new System.Drawing.Point(304, 77);
+            this.NewRoomTextBox.Name = "NewRoomTextBox";
+            this.NewRoomTextBox.Size = new System.Drawing.Size(303, 263);
+            this.NewRoomTextBox.TabIndex = 6;
+            this.NewRoomTextBox.TabStop = false;
+            this.NewRoomTextBox.Text = "";
+            this.NewRoomTextBox.WordWrap = false;
+            this.NewRoomTextBox.TextChanged += new System.EventHandler(this.NewRoomTextBox_TextChanged);
             // 
             // panel1
             // 
             this.panel1.Controls.Add(this.SelectHoldB);
             this.panel1.Controls.Add(this.SelectHoldA);
-            this.panel1.Location = new System.Drawing.Point(304, 314);
+            this.panel1.Location = new System.Drawing.Point(307, 368);
             this.panel1.Name = "panel1";
             this.panel1.Size = new System.Drawing.Size(443, 317);
             this.panel1.TabIndex = 1;
@@ -171,9 +173,10 @@ namespace CRandomizerStudio {
             // 
             // SelectRoom
             // 
-            this.SelectRoom.Location = new System.Drawing.Point(364, 60);
+            this.SelectRoom.ForeColor = System.Drawing.SystemColors.WindowText;
+            this.SelectRoom.Location = new System.Drawing.Point(367, 57);
             this.SelectRoom.Name = "SelectRoom";
-            this.SelectRoom.Size = new System.Drawing.Size(239, 20);
+            this.SelectRoom.Size = new System.Drawing.Size(173, 20);
             this.SelectRoom.TabIndex = 5;
             this.SelectRoom.TabStop = false;
             this.SelectRoom.Text = "Select room";
@@ -188,7 +191,7 @@ namespace CRandomizerStudio {
             "ASide",
             "BSide",
             "CSide"});
-            this.selectSide.Location = new System.Drawing.Point(304, 60);
+            this.selectSide.Location = new System.Drawing.Point(307, 57);
             this.selectSide.Name = "selectSide";
             this.selectSide.Size = new System.Drawing.Size(54, 20);
             this.selectSide.TabIndex = 4;
@@ -203,7 +206,7 @@ namespace CRandomizerStudio {
             this.FilterNoneHole.Checked = true;
             this.FilterNoneHole.CheckState = System.Windows.Forms.CheckState.Checked;
             this.FilterNoneHole.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.FilterNoneHole.Location = new System.Drawing.Point(304, 292);
+            this.FilterNoneHole.Location = new System.Drawing.Point(304, 346);
             this.FilterNoneHole.Name = "FilterNoneHole";
             this.FilterNoneHole.Size = new System.Drawing.Size(108, 16);
             this.FilterNoneHole.TabIndex = 3;
@@ -219,7 +222,7 @@ namespace CRandomizerStudio {
             this.tabPage2.Location = new System.Drawing.Point(4, 40);
             this.tabPage2.Name = "tabPage2";
             this.tabPage2.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPage2.Size = new System.Drawing.Size(130, 186);
+            this.tabPage2.Size = new System.Drawing.Size(130, 238);
             this.tabPage2.TabIndex = 0;
             this.tabPage2.Text = "Applicability";
             this.tabPage2.Click += new System.EventHandler(this.tabPage2_Click);
@@ -230,7 +233,7 @@ namespace CRandomizerStudio {
             this.AbilitiesBox.ForeColor = System.Drawing.SystemColors.WindowText;
             this.AbilitiesBox.Location = new System.Drawing.Point(0, 0);
             this.AbilitiesBox.Name = "AbilitiesBox";
-            this.AbilitiesBox.Size = new System.Drawing.Size(130, 190);
+            this.AbilitiesBox.Size = new System.Drawing.Size(130, 238);
             this.AbilitiesBox.TabIndex = 0;
             this.AbilitiesBox.TabStop = false;
             this.AbilitiesBox.Text = "";
@@ -245,7 +248,7 @@ namespace CRandomizerStudio {
             this.tabControl1.Multiline = true;
             this.tabControl1.Name = "tabControl1";
             this.tabControl1.SelectedIndex = 0;
-            this.tabControl1.Size = new System.Drawing.Size(138, 230);
+            this.tabControl1.Size = new System.Drawing.Size(138, 282);
             this.tabControl1.TabIndex = 2;
             this.tabControl1.TabStop = false;
             // 
@@ -256,7 +259,7 @@ namespace CRandomizerStudio {
             this.PresetRequire.Location = new System.Drawing.Point(4, 40);
             this.PresetRequire.Name = "PresetRequire";
             this.PresetRequire.Padding = new System.Windows.Forms.Padding(3);
-            this.PresetRequire.Size = new System.Drawing.Size(130, 186);
+            this.PresetRequire.Size = new System.Drawing.Size(130, 238);
             this.PresetRequire.TabIndex = 1;
             this.PresetRequire.Text = "PresetPage";
             this.PresetRequire.UseVisualStyleBackColor = true;
@@ -267,20 +270,21 @@ namespace CRandomizerStudio {
             this.PresetWrite.ForeColor = System.Drawing.SystemColors.WindowText;
             this.PresetWrite.Location = new System.Drawing.Point(-2, -2);
             this.PresetWrite.Name = "PresetWrite";
-            this.PresetWrite.Size = new System.Drawing.Size(131, 190);
+            this.PresetWrite.Size = new System.Drawing.Size(131, 238);
             this.PresetWrite.TabIndex = 0;
             this.PresetWrite.TabStop = false;
             this.PresetWrite.Text = "";
             this.PresetWrite.WordWrap = false;
+            this.PresetWrite.TextChanged += new System.EventHandler(this.PresetWrite_TextChanged);
             // 
             // FilesTabs
             // 
             this.FilesTabs.Controls.Add(this.RandoYamlFileTab);
             this.FilesTabs.Controls.Add(this.FreeTextBox);
-            this.FilesTabs.Location = new System.Drawing.Point(12, 60);
+            this.FilesTabs.Location = new System.Drawing.Point(12, 58);
             this.FilesTabs.Name = "FilesTabs";
             this.FilesTabs.SelectedIndex = 0;
-            this.FilesTabs.Size = new System.Drawing.Size(286, 571);
+            this.FilesTabs.Size = new System.Drawing.Size(286, 627);
             this.FilesTabs.TabIndex = 0;
             this.FilesTabs.TabStop = false;
             this.FilesTabs.SelectedIndexChanged += new System.EventHandler(this.FilesTabs_SelectedIndexChanged);
@@ -292,7 +296,7 @@ namespace CRandomizerStudio {
             this.RandoYamlFileTab.Location = new System.Drawing.Point(4, 22);
             this.RandoYamlFileTab.Name = "RandoYamlFileTab";
             this.RandoYamlFileTab.Padding = new System.Windows.Forms.Padding(3);
-            this.RandoYamlFileTab.Size = new System.Drawing.Size(278, 545);
+            this.RandoYamlFileTab.Size = new System.Drawing.Size(278, 601);
             this.RandoYamlFileTab.TabIndex = 0;
             this.RandoYamlFileTab.Text = "RandoYamlFile";
             this.RandoYamlFileTab.UseVisualStyleBackColor = true;
@@ -304,7 +308,7 @@ namespace CRandomizerStudio {
             this.FreeTextBox.Location = new System.Drawing.Point(4, 22);
             this.FreeTextBox.Name = "FreeTextBox";
             this.FreeTextBox.Padding = new System.Windows.Forms.Padding(3);
-            this.FreeTextBox.Size = new System.Drawing.Size(278, 545);
+            this.FreeTextBox.Size = new System.Drawing.Size(278, 601);
             this.FreeTextBox.TabIndex = 1;
             this.FreeTextBox.Text = "FreeTextBox";
             this.FreeTextBox.UseVisualStyleBackColor = true;
@@ -316,7 +320,7 @@ namespace CRandomizerStudio {
             this._FreeTextBox.Location = new System.Drawing.Point(0, 0);
             this._FreeTextBox.Name = "_FreeTextBox";
             this._FreeTextBox.RightToLeft = System.Windows.Forms.RightToLeft.No;
-            this._FreeTextBox.Size = new System.Drawing.Size(278, 545);
+            this._FreeTextBox.Size = new System.Drawing.Size(278, 601);
             this._FreeTextBox.TabIndex = 0;
             this._FreeTextBox.TabStop = false;
             this._FreeTextBox.Text = "";
@@ -324,25 +328,49 @@ namespace CRandomizerStudio {
             this._FreeTextBox.TextChanged += new System.EventHandler(this._FreeTextBox_TextChanged);
             this._FreeTextBox.Leave += new System.EventHandler(this._FreeTextBox_Leave);
             // 
+            // ReadRoomMode
+            // 
+            this.ReadRoomMode.Location = new System.Drawing.Point(543, 57);
+            this.ReadRoomMode.Name = "ReadRoomMode";
+            this.ReadRoomMode.Size = new System.Drawing.Size(64, 20);
+            this.ReadRoomMode.TabIndex = 0;
+            this.ReadRoomMode.TabStop = false;
+            this.ReadRoomMode.Text = "Text Mode";
+            this.ReadRoomMode.UseVisualStyleBackColor = true;
+            this.ReadRoomMode.Click += new System.EventHandler(this.button2_Click);
+            // 
+            // NewRoomEditBox
+            // 
+            this.NewRoomEditBox.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(192)))));
+            this.NewRoomEditBox.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.NewRoomEditBox.Location = new System.Drawing.Point(344, 204);
+            this.NewRoomEditBox.Name = "NewRoomEditBox";
+            this.NewRoomEditBox.Size = new System.Drawing.Size(185, 104);
+            this.NewRoomEditBox.TabIndex = 11;
+            // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.SystemColors.Control;
-            this.ClientSize = new System.Drawing.Size(753, 643);
+            this.ClientSize = new System.Drawing.Size(753, 697);
+            this.Controls.Add(this.NewRoomEditBox);
+            this.Controls.Add(this.NewRoomTextBox);
             this.Controls.Add(this.FilesTabs);
             this.Controls.Add(this.panel1);
             this.Controls.Add(this.tabControl1);
             this.Controls.Add(this.FilterNoneHole);
             this.Controls.Add(this.selectSide);
             this.Controls.Add(this.SelectRoom);
-            this.Controls.Add(this.NewRoomBox);
             this.Controls.Add(this.Savefile);
             this.Controls.Add(this.messageBox);
             this.Controls.Add(this.selectedFile);
             this.Controls.Add(this.button1);
+            this.Controls.Add(this.ReadRoomMode);
             this.Name = "Form1";
             this.Text = "Form1";
+
+            this.ResizeEnd += new System.EventHandler(this.Form1_ResizeEnd);
             this.Load += new System.EventHandler(this.Form1_Load);
             this.panel1.ResumeLayout(false);
             this.tabPage2.ResumeLayout(false);
@@ -379,15 +407,18 @@ namespace CRandomizerStudio {
 
         public BaseSettings Settings;
 
-        private readonly System.Drawing.Text.PrivateFontCollection _privateFontCollection = new();
+        private readonly System.Drawing.Text.PrivateFontCollection _privateFontCollection = new(), _privateFontCollection2 = new();
         public Font courFont, courFontSmall;
         public void LoadSettings() {
             _privateFontCollection.AddFontFile(@"C:\Windows\Fonts\cour.ttf");
             courFont = new Font(_privateFontCollection.Families[0], 9f, FontStyle.Regular);
-            courFontSmall = new Font(_privateFontCollection.Families[0], 7.5f, FontStyle.Regular);
+
+            _privateFontCollection2.AddFontFile(@"C:\Windows\Fonts\cour.ttf");
+            courFontSmall = new Font(_privateFontCollection2.Families[0], 7.5f, FontStyle.Regular);
 
             Settings = YamlHelper.LoadConfig<BaseSettings>(SettingFilePath) ?? new();
             SelectRoom.Text = Settings.prevRoom;
+
             int idx = Instance.SelectRoom.Items.IndexOf(SelectRoom.Text ?? "");
             if (idx > 0) {
                 Instance.SelectRoom.SelectedIndex = idx;
@@ -396,10 +427,8 @@ namespace CRandomizerStudio {
             selectedFilePath = Settings.selectedFilePath;
             SelectFile_Updated();
 
-            // TODO
-
             fileBox.Font = courFont;
-            NewRoomBox.Font = courFont;
+            NewRoomTextBox.Font = courFont;
             _FreeTextBox.Font = courFont;
             AbilitiesBox.Font = courFontSmall;
             PresetWrite.Font = courFont;
@@ -413,9 +442,9 @@ namespace CRandomizerStudio {
             if (!string.IsNullOrEmpty(Settings.FreeTextBoxPath) && File.Exists(Settings.FreeTextBoxPath)) {
                 _FreeTextBox.Text = System.IO.File.ReadAllText(Settings.FreeTextBoxPath);
             }
-
             AbilitiesBox.Text = Settings.playerAbilities;
             MainContent.allHolesCache = new Dictionary<string, RandoConfigHole>();
+            MainContent.allSubRoomName = new HashSet<string>();
             MainContent.RefreshRoom();
             panel1.Refresh();
 
@@ -446,7 +475,9 @@ namespace CRandomizerStudio {
         private TabPage RandoYamlFileTab;
         private TabPage FreeTextBox;
         public RichTextBox _FreeTextBox;
-        public RichTextBox NewRoomBox;
+        public RichTextBox NewRoomTextBox;
+        public Button ReadRoomMode;
+        public Panel NewRoomEditBox;
     }
 }
 
