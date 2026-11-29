@@ -2272,7 +2272,7 @@ namespace CRandomizerStudio {
                 } else {
                     nameBox.BackColor = Color.WhiteSmoke;
                 }
-                nameBox.Enabled = update.Add != true || tweak.Decal == RandoConfigDecalType.None || tweak.Decal == null;
+                nameBox.Enabled = true;
 
                 #region Update.Add, Update.Remove 
                 RemoveLine(AddRemoveL.Item1);
