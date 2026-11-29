@@ -349,8 +349,8 @@ namespace CRandomizerStudio {
     }
 
     public class RandoConfigInternalEdge {
-        public String Warp { get; set; }
-        public String To { get; set; }
+        public string To { get; set; }
+        public string Warp { get; set; }
 
         public int? Collectable;
         public bool? MustFly;

@@ -130,7 +130,7 @@ namespace CRandomizerStudio {
             rooms = rooms?.FindAll(side => side.Room == select) ?? new();
             if (repeat < rooms.Count) {
                 Instance.NewRoomTextBox.Text = YamlHelper.ParseAsYamlData(new List<RandoConfigRoom>() { rooms[repeat] });
-                currentRoom = YamlHelper.LoadYamlData<List<RandoConfigRoom>>(Instance.NewRoomTextBox.Text).FirstOrDefault();
+                currentRoom = YamlHelper.LoadYamlData<List<RandoConfigRoom>>(Instance.NewRoomTextBox.Text)?.FirstOrDefault();
 
                 Instance.Message = $"Refresh room: '{rooms[repeat].Room}'";
             } else { Instance.NewRoomTextBox.Text = "Can't find room!"; }
@@ -378,7 +378,7 @@ namespace CRandomizerStudio {
                 string line = lines[i];
                 int j = line.IndexOf(':');
 
-                bool isList = line.IndexOf('-') > 0;
+                bool isList = line.Length > Level(line) + 1 && line[Level(line)] == '-';
                 preIsList = preIsList || isList;
 
                 if (j < 0 || line.Length == j + 3 || line.Length == 0) { continue; }
