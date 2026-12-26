@@ -12,9 +12,8 @@ using System.Data;
 using System.Collections;
 using System.Linq;
 using System.Windows.Forms;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement.ScrollBar;
-using System.Reflection.Emit;
 using System.Runtime.InteropServices;
+using System.Reflection;
 
 namespace CRandomizerStudio {
     public static class MainContent {
@@ -28,6 +27,15 @@ namespace CRandomizerStudio {
         public const int WM_VSCROLL = 0x0115;    // 垂直滚动消息
         public const int SB_THUMBPOSITION = 4; // 滚动到指定位置
         public const int WM_SETREDRAW = 0x000B;
+        public static void EnableDoubleBuffering(Control control) {
+            typeof(Control).InvokeMember(
+                "DoubleBuffered",
+                BindingFlags.SetProperty | BindingFlags.Instance | BindingFlags.NonPublic,
+                null,
+                control,
+                new object[] { true });
+        }
+
         public static Form1 Instance => Form1.Instance;
         public static BaseSettings Settings => Form1.Instance.Settings;
 

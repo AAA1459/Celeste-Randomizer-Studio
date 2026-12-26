@@ -36,6 +36,8 @@ namespace CRandomizerStudio {
             Instance.NewRoomEditBox.VisibleChanged += VisibleChanged;
             Instance.NewRoomEditBox.Paint += Paint;
             Instance.NewRoomEditBox.Resize += Resize;
+
+            EnableDoubleBuffering(Instance.NewRoomEditBox);
         }
 
         public static void Update() {
